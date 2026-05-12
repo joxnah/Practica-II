@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.hotel.controller.DialogCameraController"
+      spacing="10"
+      alignment="CENTER">
+
+    <TextField fx:id="numarField"
+               promptText="Numar camera"/>
+
+    <ComboBox fx:id="tipCombo"/>
+
+    <Button text="Salveaza"
+            onAction="#saveCamera"/>
+
+</VBox>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.hotel.controller.DialogRezervareController"
+      spacing="10"
+      alignment="CENTER">
+
+    <ComboBox fx:id="clientCombo"/>
+
+    <ComboBox fx:id="cameraCombo"/>
+
+    <TextField fx:id="noptiField"
+               promptText="Numar nopti"/>
+
+    <Button text="Calculeaza"
+            onAction="#calculeazaPret"/>
+
+    <Label fx:id="pretLabel"
+           text="Pret total"/>
+
+</VBox>

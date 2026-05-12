@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.hotel.controller.RapoarteController"
+      spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Rapoarte" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="📄  Export CSV" styleClass="btn-success"   onAction="#exportCSV"/>
+        <Button text="📝  Export TXT" styleClass="btn-secondary"  onAction="#exportTXT"/>
+    </HBox>
+
+    <!-- Report buttons -->
+    <HBox spacing="10">
+        <Button text="📊  Raport Clienți"  styleClass="btn-primary"   onAction="#raportClienti"/>
+        <Button text="🛏  Raport Camere"   styleClass="btn-primary"   onAction="#raportCamere"/>
+        <Button text="💰  Raport Venituri" styleClass="btn-primary"   onAction="#raportVenituri"/>
+    </HBox>
+
+    <TextArea fx:id="raportArea" VBox.vgrow="ALWAYS" maxWidth="Infinity"
+              promptText="Selectați un raport pentru a-l genera..."
+              editable="false"
+              style="-fx-font-family:'Courier New';-fx-font-size:13px;"/>
+</VBox>

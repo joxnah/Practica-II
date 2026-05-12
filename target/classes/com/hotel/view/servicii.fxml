@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.hotel.controller.ServiciiController"
+      spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Servicii" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="➕  Adaugă serviciu" styleClass="btn-primary" onAction="#addServiciu"/>
+    </HBox>
+
+    <TableView fx:id="tableServicii" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+        <columns>
+            <TableColumn fx:id="colId"       text="ID"            prefWidth="70"/>
+            <TableColumn fx:id="colDenumire" text="Denumire"      prefWidth="300"/>
+            <TableColumn fx:id="colPret"     text="Preț (MDL)"    prefWidth="150"/>
+            <TableColumn fx:id="colActiuni"  text="Acțiuni"       prefWidth="150"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+        <placeholder>
+            <Label text="Nu există servicii înregistrate."
+                   style="-fx-text-fill:#94a3b8;-fx-font-size:14px;"/>
+        </placeholder>
+    </TableView>
+</VBox>

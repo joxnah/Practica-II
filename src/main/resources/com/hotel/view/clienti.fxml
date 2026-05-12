@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.hotel.controller.ClientiController"
+      spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Clienți" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="searchField"
+                   promptText="🔍  Căutare după nume, email, telefon..."
+                   prefWidth="280"/>
+        <Button text="➕  Adaugă client" styleClass="btn-primary"  onAction="#addClient"/>
+        <Button text="📤  Export CSV"    styleClass="btn-secondary" onAction="#exportCSV"/>
+    </HBox>
+
+    <!-- Table — fills all available space -->
+    <TableView fx:id="tableClienti" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+        <columns>
+            <TableColumn fx:id="colId"      text="ID"      prefWidth="60"  minWidth="50"/>
+            <TableColumn fx:id="colNume"    text="Nume"    prefWidth="140" minWidth="100"/>
+            <TableColumn fx:id="colPrenume" text="Prenume" prefWidth="140" minWidth="100"/>
+            <TableColumn fx:id="colEmail"   text="Email"   prefWidth="230" minWidth="150"/>
+            <TableColumn fx:id="colTelefon" text="Telefon" prefWidth="140" minWidth="100"/>
+            <TableColumn fx:id="colVizite"  text="Vizite"  prefWidth="80"  minWidth="60"/>
+            <TableColumn fx:id="colActiuni" text="Acțiuni" prefWidth="160" minWidth="130"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+        <placeholder>
+            <Label text="Nu există clienți înregistrați."
+                   style="-fx-text-fill:#94a3b8;-fx-font-size:14px;"/>
+        </placeholder>
+    </TableView>
+
+    <!-- Footer -->
+    <HBox alignment="CENTER_LEFT">
+        <Label fx:id="lblTotal" text=""
+               style="-fx-text-fill:#64748b;-fx-font-size:12px;"/>
+    </HBox>
+</VBox>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.hotel.controller.MainDashboardController"
+            prefWidth="1300" prefHeight="820">
+
+    <!-- SIDEBAR -->
+    <left>
+        <VBox styleClass="sidebar" spacing="2">
+            <Label text="HMS"             styleClass="sidebar-logo"/>
+            <Label text="Hotel Management" styleClass="sidebar-subtitle"/>
+            <Button fx:id="btnDashboard" text="  📊  Dashboard"   styleClass="nav-btn-active" onAction="#showDashboard" maxWidth="Infinity"/>
+            <Button fx:id="btnClienti"   text="  👥  Clienți"     styleClass="nav-btn"        onAction="#showClienti"   maxWidth="Infinity"/>
+            <Button fx:id="btnCamere"    text="  🛏  Camere"      styleClass="nav-btn"        onAction="#showCamere"    maxWidth="Infinity"/>
+            <Button fx:id="btnRezervari" text="  📅  Rezervări"   styleClass="nav-btn"        onAction="#showRezervari" maxWidth="Infinity"/>
+            <Button fx:id="btnServicii"  text="  🛎  Servicii"    styleClass="nav-btn"        onAction="#showServicii"  maxWidth="Infinity"/>
+            <Button fx:id="btnRapoarte"  text="  📈  Rapoarte"    styleClass="nav-btn"        onAction="#showRapoarte"  maxWidth="Infinity"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Separator/>
+            <Button text="  ⚙  Setări" styleClass="nav-btn" maxWidth="Infinity"
+                    style="-fx-padding:10 20;"/>
+        </VBox>
+    </left>
+
+    <!-- TOPBAR -->
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="topbarTitle" text="Dashboard" styleClass="topbar-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="searchField" promptText="🔍  Caută..."
+                       styleClass="search-field"/>
+        </HBox>
+    </top>
+
+    <!-- CONTENT — grows to fill all space -->
+    <center>
+        <StackPane fx:id="contentArea" styleClass="content-area"
+                   BorderPane.alignment="TOP_LEFT"/>
+    </center>
+</BorderPane>
