@@ -1,194 +1,270 @@
 package com.hotel.controller;
 
-import com.hotel.db.DatabaseManager;
+import com.hotel.db.ConnectionPool;
 import com.hotel.service.ExportService;
+import java.io.File;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
-
-import java.sql.*;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
 
 public class RapoarteController {
 
-    @FXML private TextArea raportArea;
+  @FXML private TextArea raportArea;
 
-    private ExportService exportService = new ExportService();
-    private String currentReport = "";
+  private final ExportService exportService = new ExportService();
+  private String currentReport = "";
 
-    @FXML
-    public void raportClienti() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("╔══════════════════════════════════════════════╗\n");
-        sb.append("║          RAPORT CLIENȚI HOTEL               ║\n");
-        sb.append("╚══════════════════════════════════════════════╝\n\n");
+  @FXML
+  public void raportClienti() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("RAPORT CLIENTI HOTEL\n");
+    sb.append("====================\n\n");
 
-        try (Connection conn = DatabaseManager.connect()) {
-            if (conn == null) { sb.append("Eroare conexiune BD!"); return; }
-
-            ResultSet rs = conn.prepareStatement(
-                "SELECT COUNT(*) as total, AVG(nr_vizite) as avg_vizite, " +
-                "MAX(nr_vizite) as max_vizite FROM clienti").executeQuery();
-            if (rs.next()) {
-                sb.append(String.format("Total clienți:        %d\n", rs.getInt("total")));
-                sb.append(String.format("Vizite medii:         %.1f\n", rs.getDouble("avg_vizite")));
-                sb.append(String.format("Max vizite un client: %d\n\n", rs.getInt("max_vizite")));
-            }
-
-            sb.append("─────────────────────────────────────────────\n");
-            sb.append(String.format("%-5s %-20s %-25s %-8s\n", "ID", "Nume", "Email", "Vizite"));
-            sb.append("─────────────────────────────────────────────\n");
-
-            rs = conn.prepareStatement(
-                "SELECT id_client, nume, prenume, email, nr_vizite FROM clienti ORDER BY nr_vizite DESC LIMIT 20")
-                .executeQuery();
-            while (rs.next()) {
-                sb.append(String.format("%-5d %-20s %-25s %-8d\n",
-                    rs.getInt("id_client"),
-                    rs.getString("nume") + " " + rs.getString("prenume"),
-                    rs.getString("email"),
-                    rs.getInt("nr_vizite")));
-            }
-        } catch (Exception e) {
-            sb.append("Eroare: ").append(e.getMessage());
+    Connection connection = ConnectionPool.get();
+    try {
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT COUNT(*) tot, ROUND(AVG(nr_vizite), 1) avg, MAX(nr_vizite) mx FROM clienti");
+          ResultSet rs = statement.executeQuery()) {
+        if (rs.next()) {
+          sb.append(String.format("Total clienti:          %s\n", rs.getLong("tot")));
+          sb.append(String.format("Vizite medii/client:    %s\n", rs.getString("avg")));
+          sb.append(String.format("Max vizite un client:   %d\n\n", rs.getInt("mx")));
         }
+      }
 
-        currentReport = sb.toString();
-        raportArea.setText(currentReport);
+      sb.append(String.format("%-5s %-24s %-30s %s\n", "ID", "Nume complet", "Email", "Vizite"));
+      sb.append("--------------------------------------------------------------------------\n");
+
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT id_client, nume, prenume, email, nr_vizite FROM clienti ORDER BY nr_vizite DESC LIMIT 25");
+          ResultSet rs = statement.executeQuery()) {
+        while (rs.next()) {
+          sb.append(
+              String.format(
+                  "%-5d %-24s %-30s %d\n",
+                  rs.getInt("id_client"),
+                  rs.getString("nume") + " " + rs.getString("prenume"),
+                  rs.getString("email"),
+                  rs.getInt("nr_vizite")));
+        }
+      }
+    } catch (Exception e) {
+      sb.append("Eroare: ").append(e.getMessage());
+    } finally {
+      ConnectionPool.release(connection);
     }
 
-    @FXML
-    public void raportCamere() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("╔══════════════════════════════════════════════╗\n");
-        sb.append("║          RAPORT CAMERE HOTEL                ║\n");
-        sb.append("╚══════════════════════════════════════════════╝\n\n");
+    setReport(sb.toString());
+  }
 
-        try (Connection conn = DatabaseManager.connect()) {
-            if (conn == null) { sb.append("Eroare conexiune BD!"); return; }
+  @FXML
+  public void raportCamere() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("RAPORT CAMERE HOTEL\n");
+    sb.append("===================\n\n");
 
-            ResultSet rs = conn.prepareStatement(
-                "SELECT COUNT(*) as total, " +
-                "SUM(CASE WHEN disponibila THEN 1 ELSE 0 END) as libere, " +
-                "SUM(CASE WHEN NOT disponibila THEN 1 ELSE 0 END) as ocupate, " +
-                "AVG(pret_noapte) as avg_pret FROM camere").executeQuery();
-            if (rs.next()) {
-                sb.append(String.format("Total camere:     %d\n", rs.getInt("total")));
-                sb.append(String.format("Camere libere:    %d\n", rs.getInt("libere")));
-                sb.append(String.format("Camere ocupate:   %d\n", rs.getInt("ocupate")));
-                sb.append(String.format("Preț mediu/noapte: %.2f MDL\n\n", rs.getDouble("avg_pret")));
-            }
-
-            sb.append("─────────────────────────────────────────────\n");
-            sb.append("Statistici pe tip:\n");
-            rs = conn.prepareStatement(
-                "SELECT tip, COUNT(*) as nr, AVG(pret_noapte) as avg_pret FROM camere GROUP BY tip")
-                .executeQuery();
-            while (rs.next()) {
-                sb.append(String.format("  %-15s %3d camere  %.2f MDL/noapte\n",
-                    rs.getString("tip"), rs.getInt("nr"), rs.getDouble("avg_pret")));
-            }
-
-            sb.append("\n─────────────────────────────────────────────\n");
-            sb.append(String.format("%-5s %-8s %-15s %-6s %-12s %-10s\n",
-                "ID","Număr","Tip","Etaj","Preț/noapte","Disponibil"));
-            sb.append("─────────────────────────────────────────────\n");
-
-            rs = conn.prepareStatement("SELECT * FROM camere ORDER BY numar").executeQuery();
-            while (rs.next()) {
-                sb.append(String.format("%-5d %-8d %-15s %-6d %-12.2f %-10s\n",
-                    rs.getInt("id_camera"),
-                    rs.getInt("numar"),
-                    rs.getString("tip"),
-                    rs.getInt("etaj"),
-                    rs.getDouble("pret_noapte"),
-                    rs.getBoolean("disponibila") ? "Da" : "Nu"));
-            }
-        } catch (Exception e) {
-            sb.append("Eroare: ").append(e.getMessage());
+    Connection connection = ConnectionPool.get();
+    try {
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT COUNT(*) tot, SUM(CASE WHEN disponibila THEN 1 ELSE 0 END) lib, "
+                      + "SUM(CASE WHEN NOT disponibila THEN 1 ELSE 0 END) ocp, "
+                      + "ROUND(AVG(pret_noapte), 2) avg FROM camere");
+          ResultSet rs = statement.executeQuery()) {
+        if (rs.next()) {
+          sb.append(String.format("Total camere:       %d\n", rs.getInt("tot")));
+          sb.append(String.format("Camere libere:      %d\n", rs.getInt("lib")));
+          sb.append(String.format("Camere ocupate:     %d\n", rs.getInt("ocp")));
+          sb.append(String.format("Pret mediu/noapte:  %.2f MDL\n\n", rs.getDouble("avg")));
         }
+      }
 
-        currentReport = sb.toString();
-        raportArea.setText(currentReport);
+      sb.append("Statistici pe tip:\n");
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT tip, COUNT(*) nr, ROUND(AVG(pret_noapte), 0) avg FROM camere GROUP BY tip ORDER BY avg DESC");
+          ResultSet rs = statement.executeQuery()) {
+        while (rs.next()) {
+          sb.append(
+              String.format(
+                  "  %-14s %2d camere  %.0f MDL/noapte\n",
+                  rs.getString("tip"), rs.getInt("nr"), rs.getDouble("avg")));
+        }
+      }
+
+      sb.append("\n");
+      sb.append(
+          String.format(
+              "%-5s %-8s %-14s %-6s %-14s %s\n", "ID", "Nr.", "Tip", "Etaj", "Pret", "Liber"));
+      sb.append("--------------------------------------------------------------------------\n");
+
+      try (PreparedStatement statement =
+              connection.prepareStatement("SELECT * FROM camere ORDER BY numar");
+          ResultSet rs = statement.executeQuery()) {
+        while (rs.next()) {
+          sb.append(
+              String.format(
+                  "%-5d %-8d %-14s %-6d %-14.0f %s\n",
+                  rs.getInt("id_camera"),
+                  rs.getInt("numar"),
+                  rs.getString("tip"),
+                  rs.getInt("etaj"),
+                  rs.getDouble("pret_noapte"),
+                  rs.getBoolean("disponibila") ? "Da" : "Nu"));
+        }
+      }
+    } catch (Exception e) {
+      sb.append("Eroare: ").append(e.getMessage());
+    } finally {
+      ConnectionPool.release(connection);
     }
 
-    @FXML
-    public void raportVenituri() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("╔══════════════════════════════════════════════╗\n");
-        sb.append("║          RAPORT VENITURI HOTEL              ║\n");
-        sb.append("╚══════════════════════════════════════════════╝\n\n");
+    setReport(sb.toString());
+  }
 
-        try (Connection conn = DatabaseManager.connect()) {
-            if (conn == null) { sb.append("Eroare conexiune BD!"); return; }
+  @FXML
+  public void raportVenituri() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("RAPORT VENITURI HOTEL\n");
+    sb.append("=====================\n\n");
 
-            ResultSet rs = conn.prepareStatement(
-                "SELECT COUNT(*) as total, " +
-                "SUM(pret_total) as venit_total, " +
-                "AVG(pret_total) as avg_pret, " +
-                "SUM(CASE WHEN status='ACTIVA' THEN pret_total ELSE 0 END) as venit_activ " +
-                "FROM rezervari").executeQuery();
-            if (rs.next()) {
-                sb.append(String.format("Total rezervări:      %d\n", rs.getInt("total")));
-                sb.append(String.format("Venit total:          %.2f MDL\n", rs.getDouble("venit_total")));
-                sb.append(String.format("Venit mediu/rezervare:%.2f MDL\n", rs.getDouble("avg_pret")));
-                sb.append(String.format("Venit rezervări active:%.2f MDL\n\n", rs.getDouble("venit_activ")));
-            }
-
-            sb.append("─────────────────────────────────────────────\n");
-            sb.append("Venituri pe tip cameră:\n");
-            rs = conn.prepareStatement(
-                "SELECT cam.tip, COUNT(*) as nr, SUM(r.pret_total) as venit " +
-                "FROM rezervari r JOIN camere cam ON r.id_camera=cam.id_camera " +
-                "GROUP BY cam.tip ORDER BY venit DESC").executeQuery();
-            while (rs.next()) {
-                sb.append(String.format("  %-15s  %3d rezervări  %.2f MDL\n",
-                    rs.getString("tip"), rs.getInt("nr"), rs.getDouble("venit")));
-            }
-
-            sb.append("\n─────────────────────────────────────────────\n");
-            sb.append("Top 10 rezervări după valoare:\n");
-            rs = conn.prepareStatement(
-                "SELECT r.id_rezervare, c.nume||' '||c.prenume as client, " +
-                "cam.numar, r.data_check_in, r.data_check_out, r.status, r.pret_total " +
-                "FROM rezervari r " +
-                "JOIN clienti c ON r.id_client=c.id_client " +
-                "JOIN camere cam ON r.id_camera=cam.id_camera " +
-                "ORDER BY r.pret_total DESC LIMIT 10").executeQuery();
-            while (rs.next()) {
-                sb.append(String.format("  #%-4d %-22s Camera%-4d %s→%s [%s] %.2f MDL\n",
-                    rs.getInt("id_rezervare"),
-                    rs.getString("client"),
-                    rs.getInt("numar"),
-                    rs.getDate("data_check_in"),
-                    rs.getDate("data_check_out"),
-                    rs.getString("status"),
-                    rs.getDouble("pret_total")));
-            }
-        } catch (Exception e) {
-            sb.append("Eroare: ").append(e.getMessage());
+    Connection connection = ConnectionPool.get();
+    try {
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT COUNT(*) tot, SUM(pret_total) total, ROUND(AVG(pret_total), 0) avg, "
+                      + "SUM(CASE WHEN status = 'ACTIVA' THEN pret_total ELSE 0 END) activ FROM rezervari");
+          ResultSet rs = statement.executeQuery()) {
+        if (rs.next()) {
+          sb.append(String.format("Total rezervari:           %d\n", rs.getInt("tot")));
+          sb.append(String.format("Venit total:               %,.2f MDL\n", rs.getDouble("total")));
+          sb.append(String.format("Venit mediu/rezervare:     %,.0f MDL\n", rs.getDouble("avg")));
+          sb.append(
+              String.format("Venit rezervari active:    %,.2f MDL\n\n", rs.getDouble("activ")));
         }
+      }
 
-        currentReport = sb.toString();
-        raportArea.setText(currentReport);
+      sb.append("Venituri pe tip camera:\n");
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT cam.tip, COUNT(*) nr, SUM(r.pret_total) venit FROM rezervari r "
+                      + "JOIN camere cam ON r.id_camera = cam.id_camera GROUP BY cam.tip ORDER BY venit DESC");
+          ResultSet rs = statement.executeQuery()) {
+        while (rs.next()) {
+          sb.append(
+              String.format(
+                  "  %-14s %3d rezervari  %,.2f MDL\n",
+                  rs.getString("tip"), rs.getInt("nr"), rs.getDouble("venit")));
+        }
+      }
+
+      sb.append("\nTop 10 rezervari dupa valoare:\n");
+      try (PreparedStatement statement =
+              connection.prepareStatement(
+                  "SELECT r.id_rezervare, cl.nume || ' ' || cl.prenume client, cam.numar, "
+                      + "r.data_check_in, r.data_check_out, r.status, r.pret_total "
+                      + "FROM rezervari r JOIN clienti cl ON r.id_client = cl.id_client "
+                      + "JOIN camere cam ON r.id_camera = cam.id_camera ORDER BY r.pret_total DESC LIMIT 10");
+          ResultSet rs = statement.executeQuery()) {
+        while (rs.next()) {
+          sb.append(
+              String.format(
+                  "  #%-4d %-24s Camera %-4d %s - %s [%-10s] %,.0f MDL\n",
+                  rs.getInt("id_rezervare"),
+                  rs.getString("client"),
+                  rs.getInt("numar"),
+                  rs.getDate("data_check_in"),
+                  rs.getDate("data_check_out"),
+                  rs.getString("status"),
+                  rs.getDouble("pret_total")));
+        }
+      }
+    } catch (Exception e) {
+      sb.append("Eroare: ").append(e.getMessage());
+    } finally {
+      ConnectionPool.release(connection);
     }
 
-    @FXML
-    public void exportCSV() {
-        if (currentReport.isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Generați mai întâi un raport!").showAndWait();
-            return;
-        }
-        exportService.exportCSV(currentReport);
-        new Alert(Alert.AlertType.INFORMATION, "Raport exportat CSV cu succes!").showAndWait();
+    setReport(sb.toString());
+  }
+
+  @FXML
+  public void exportCSV() {
+    exportReport("csv", "Fisier CSV", "*.csv");
+  }
+
+  @FXML
+  public void exportTXT() {
+    exportReport("txt", "Fisier text", "*.txt");
+  }
+
+  private void exportReport(String extension, String description, String pattern) {
+    if (currentReport.isBlank()) {
+      warn("Generati mai intai un raport.");
+      return;
     }
 
-    @FXML
-    public void exportTXT() {
-        if (currentReport.isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Generați mai întâi un raport!").showAndWait();
-            return;
-        }
-        exportService.exportTXT(currentReport);
-        new Alert(Alert.AlertType.INFORMATION, "Raport exportat TXT cu succes!").showAndWait();
+    FileChooser fileChooser = new FileChooser();
+    fileChooser.setTitle("Salveaza raportul");
+    fileChooser.setInitialFileName(defaultFileName(extension));
+    fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(description, pattern));
+
+    Window window = raportArea.getScene() != null ? raportArea.getScene().getWindow() : null;
+    File file = fileChooser.showSaveDialog(window);
+    if (file == null) {
+      return;
     }
+
+    file = ensureExtension(file, extension);
+
+    try {
+      exportService.export(currentReport, file);
+      info("Raport salvat in:\n" + file.getAbsolutePath());
+    } catch (Exception e) {
+      warn("Nu s-a putut salva raportul: " + e.getMessage());
+    }
+  }
+
+  private String defaultFileName(String extension) {
+    String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+    return "raport_" + timestamp + "." + extension;
+  }
+
+  private File ensureExtension(File file, String extension) {
+    String path = file.getAbsolutePath();
+    if (path.toLowerCase().endsWith("." + extension.toLowerCase())) {
+      return file;
+    }
+    return new File(path + "." + extension);
+  }
+
+  private void setReport(String report) {
+    currentReport = report;
+    raportArea.setText(report);
+  }
+
+  private void warn(String message) {
+    showAlert(Alert.AlertType.WARNING, "Atentie", message);
+  }
+
+  private void info(String message) {
+    showAlert(Alert.AlertType.INFORMATION, "Confirmare export", message);
+  }
+
+  private void showAlert(Alert.AlertType type, String title, String message) {
+    Alert alert = new Alert(type);
+    alert.setTitle(title);
+    alert.setHeaderText(null);
+    alert.setContentText(message);
+    alert.showAndWait();
+  }
 }

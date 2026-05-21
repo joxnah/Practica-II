@@ -4,33 +4,37 @@
 
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.hotel.controller.CamereController"
-      spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+      spacing="14"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      styleClass="page-root">
 
     <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label text="Camere" styleClass="section-title"/>
+        <VBox spacing="3">
+            <Label text="Camere" styleClass="section-title"/>
+            <Label text="Gestionare camere, preturi si disponibilitate" styleClass="muted-text"/>
+        </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <ComboBox fx:id="comboTip"  promptText="Tip cameră"      prefWidth="160"/>
-        <ComboBox fx:id="comboDisp" promptText="Disponibilitate"  prefWidth="160"/>
-        <Button text="Filtrează"        styleClass="btn-secondary" onAction="#filterCamere"/>
-        <Button text="➕  Adaugă cameră" styleClass="btn-primary"  onAction="#addCamera"/>
+        <ComboBox fx:id="comboTip" promptText="Tip camera" prefWidth="160"/>
+        <ComboBox fx:id="comboDisp" promptText="Disponibilitate" prefWidth="165"/>
+        <Button text="Adauga camera" styleClass="btn-primary" onAction="#addCamera"/>
     </HBox>
 
     <TableView fx:id="tableCamere" VBox.vgrow="ALWAYS" maxWidth="Infinity">
         <columns>
-            <TableColumn fx:id="colId"         text="ID"          prefWidth="60"/>
-            <TableColumn fx:id="colNumar"       text="Număr"       prefWidth="90"/>
-            <TableColumn fx:id="colTip"         text="Tip"         prefWidth="130"/>
-            <TableColumn fx:id="colEtaj"        text="Etaj"        prefWidth="70"/>
-            <TableColumn fx:id="colPret"        text="Preț/noapte" prefWidth="130"/>
-            <TableColumn fx:id="colDisponibila" text="Disponibil"  prefWidth="120"/>
-            <TableColumn fx:id="colActiuni"     text="Acțiuni"     prefWidth="150"/>
+            <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+            <TableColumn fx:id="colNumar" text="Numar" prefWidth="90"/>
+            <TableColumn fx:id="colTip" text="Tip" prefWidth="130"/>
+            <TableColumn fx:id="colEtaj" text="Etaj" prefWidth="70"/>
+            <TableColumn fx:id="colPret" text="Pret/noapte" prefWidth="130"/>
+            <TableColumn fx:id="colDisponibila" text="Disponibil" prefWidth="120"/>
+            <TableColumn fx:id="colActiuni" text="Actiuni" prefWidth="150"/>
         </columns>
         <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
         </columnResizePolicy>
         <placeholder>
-            <Label text="Nu există camere înregistrate."
-                   style="-fx-text-fill:#94a3b8;-fx-font-size:14px;"/>
+            <Label text="Nu exista camere inregistrate." styleClass="muted-text"/>
         </placeholder>
     </TableView>
 </VBox>

@@ -2,7 +2,7 @@ package com.hotel.interfaces;
 
 public interface Exportabil {
 
-    void exportCSV();
+  void exportCSV();
 
-    void exportTXT();
+  void exportTXT();
 }

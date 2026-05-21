@@ -4,58 +4,55 @@
 
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.hotel.controller.DashboardController"
-      spacing="16" maxWidth="Infinity" maxHeight="Infinity">
+      spacing="14"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      styleClass="page-root">
 
-    <Label text="Bun venit în dashboard 👋" styleClass="section-title"/>
-
-    <!-- STAT CARDS — stretch equally -->
-    <HBox spacing="14">
-        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="👥" styleClass="stat-icon"/>
-            <Label text="Clienți" styleClass="stat-label"/>
-            <Label fx:id="lblClienti" text="—" styleClass="stat-value stat-blue"/>
-        </VBox>
-        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="🛏" styleClass="stat-icon"/>
-            <Label text="Camere libere" styleClass="stat-label"/>
-            <Label fx:id="lblCamereLibere" text="—" styleClass="stat-value stat-green"/>
-        </VBox>
-        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="📅" styleClass="stat-icon"/>
-            <Label text="Rezervări active" styleClass="stat-label"/>
-            <Label fx:id="lblRezervariActive" text="—" styleClass="stat-value stat-orange"/>
-        </VBox>
-        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="💰" styleClass="stat-icon"/>
-            <Label text="Venit total" styleClass="stat-label"/>
-            <Label fx:id="lblVenit" text="— MDL" styleClass="stat-value stat-gold"/>
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <VBox spacing="3">
+            <Label text="Dashboard" styleClass="section-title"/>
+            <Label text="Rezumat rapid pentru activitatea hotelului" styleClass="muted-text"/>
         </VBox>
     </HBox>
 
-    <!-- LOWER ROW — grows to fill height -->
-    <HBox spacing="14" VBox.vgrow="ALWAYS" maxHeight="Infinity">
+    <HBox spacing="14">
+        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Clienti" styleClass="stat-label"/>
+            <Label fx:id="lblClienti" text="-" styleClass="stat-value stat-blue"/>
+        </VBox>
+        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Camere libere" styleClass="stat-label"/>
+            <Label fx:id="lblCamereLibere" text="-" styleClass="stat-value stat-green"/>
+        </VBox>
+        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Rezervari active" styleClass="stat-label"/>
+            <Label fx:id="lblRezervariActive" text="-" styleClass="stat-value stat-orange"/>
+        </VBox>
+        <VBox styleClass="stat-card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Venit total" styleClass="stat-label"/>
+            <Label fx:id="lblVenit" text="- MDL" styleClass="stat-value stat-gold"/>
+        </VBox>
+    </HBox>
 
-        <!-- Activitate recentă — stretches -->
-        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS" maxHeight="Infinity">
-            <Label text="Activitate recentă" styleClass="card-title"/>
-            <Separator/>
-            <ListView fx:id="listActivitate" VBox.vgrow="ALWAYS"
-                      styleClass="activity-list"/>
+    <HBox spacing="14" VBox.vgrow="ALWAYS" maxHeight="Infinity">
+        <VBox spacing="8" HBox.hgrow="ALWAYS" maxHeight="Infinity">
+            <Label text="Activitate recenta" styleClass="card-title"/>
+            <TableView fx:id="tableActivitate"
+                       VBox.vgrow="ALWAYS"
+                       maxWidth="Infinity"
+                       maxHeight="Infinity"
+                       styleClass="dashboard-table"/>
         </VBox>
 
-        <!-- Rezumat rapid — fixed width -->
-        <VBox styleClass="card" spacing="10" prefWidth="270" minWidth="240" maxHeight="Infinity">
+        <VBox styleClass="card" spacing="10" prefWidth="310" minWidth="280" maxHeight="Infinity">
             <Label text="Rezumat rapid" styleClass="card-title"/>
             <Separator/>
-            <Label fx:id="lblCheckIn"    text="• — check-in azi"
-                   style="-fx-font-size:13px;-fx-text-fill:#334155;"/>
-            <Label fx:id="lblCheckOut"   text="• — check-out azi"
-                   style="-fx-font-size:13px;-fx-text-fill:#334155;"/>
-            <Label fx:id="lblTopServiciu" text="• Top serviciu: —"
-                   style="-fx-font-size:13px;-fx-text-fill:#334155;"/>
+            <Label fx:id="lblCheckIn" text="- check-in azi" styleClass="summary-label"/>
+            <Label fx:id="lblCheckOut" text="- check-out azi" styleClass="summary-label"/>
+            <Label fx:id="lblTopServiciu" text="Top serviciu: -" styleClass="summary-label" wrapText="true"/>
             <Region VBox.vgrow="ALWAYS"/>
-            <Button text="📊  Vezi rapoarte" styleClass="btn-primary"
-                    onAction="#goToRapoarte" maxWidth="Infinity"/>
+            <Button text="Vezi rapoarte" styleClass="btn-primary" onAction="#goToRapoarte" maxWidth="Infinity"/>
         </VBox>
     </HBox>
 </VBox>

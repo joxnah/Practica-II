@@ -4,32 +4,36 @@
 
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.hotel.controller.RezervariController"
-      spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+      spacing="14"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      styleClass="page-root">
 
     <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label text="Rezervări" styleClass="section-title"/>
+        <VBox spacing="3">
+            <Label text="Rezervari" styleClass="section-title"/>
+            <Label text="Urmarire rezervari active, anulate si finalizate" styleClass="muted-text"/>
+        </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <TextField fx:id="filterField" promptText="🔍  Client..." prefWidth="200"/>
-        <ComboBox fx:id="filterAct"    promptText="Status"        prefWidth="150"/>
-        <Button text="Filtrează"              styleClass="btn-secondary" onAction="#filterRezervari"/>
-        <Button text="➕  Adaugă rezervare"   styleClass="btn-primary"   onAction="#addRezervare"/>
+        <TextField fx:id="filterField" promptText="Client..." prefWidth="210"/>
+        <ComboBox fx:id="filterAct" promptText="Status" prefWidth="150"/>
+        <Button text="Adauga rezervare" styleClass="btn-primary" onAction="#addRezervare"/>
     </HBox>
 
     <TableView fx:id="tableRezervari" VBox.vgrow="ALWAYS" maxWidth="Infinity">
         <columns>
-            <TableColumn fx:id="colClient"  text="Client"    prefWidth="180"/>
-            <TableColumn fx:id="colCamera"  text="Camera"    prefWidth="80"/>
-            <TableColumn fx:id="colPerioad" text="Perioadă"  prefWidth="220"/>
-            <TableColumn fx:id="colStatus"  text="Status"    prefWidth="120"/>
-            <TableColumn fx:id="colTotal"   text="Total"     prefWidth="110"/>
-            <TableColumn fx:id="colActiuni" text="Acțiuni"   prefWidth="150"/>
+            <TableColumn fx:id="colClient" text="Client" prefWidth="180"/>
+            <TableColumn fx:id="colCamera" text="Camera" prefWidth="80"/>
+            <TableColumn fx:id="colPerioad" text="Perioada" prefWidth="220"/>
+            <TableColumn fx:id="colStatus" text="Status" prefWidth="120"/>
+            <TableColumn fx:id="colTotal" text="Total" prefWidth="110"/>
+            <TableColumn fx:id="colActiuni" text="Actiuni" prefWidth="150"/>
         </columns>
         <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
         </columnResizePolicy>
         <placeholder>
-            <Label text="Nu există rezervări înregistrate."
-                   style="-fx-text-fill:#94a3b8;-fx-font-size:14px;"/>
+            <Label text="Nu exista rezervari inregistrate." styleClass="muted-text"/>
         </placeholder>
     </TableView>
 </VBox>

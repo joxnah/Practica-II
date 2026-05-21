@@ -4,24 +4,31 @@
 
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.hotel.controller.RapoarteController"
-      spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+      spacing="14"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      styleClass="page-root">
 
     <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label text="Rapoarte" styleClass="section-title"/>
+        <VBox spacing="3">
+            <Label text="Rapoarte" styleClass="section-title"/>
+            <Label text="Generare rapoarte operationale si export fisiere" styleClass="muted-text"/>
+        </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="📄  Export CSV" styleClass="btn-success"   onAction="#exportCSV"/>
-        <Button text="📝  Export TXT" styleClass="btn-secondary"  onAction="#exportTXT"/>
+        <Button text="Export CSV" styleClass="btn-primary" onAction="#exportCSV"/>
+        <Button text="Export TXT" styleClass="btn-secondary" onAction="#exportTXT"/>
     </HBox>
 
-    <!-- Report buttons -->
     <HBox spacing="10">
-        <Button text="📊  Raport Clienți"  styleClass="btn-primary"   onAction="#raportClienti"/>
-        <Button text="🛏  Raport Camere"   styleClass="btn-primary"   onAction="#raportCamere"/>
-        <Button text="💰  Raport Venituri" styleClass="btn-primary"   onAction="#raportVenituri"/>
+        <Button text="Raport clienti" styleClass="btn-primary" onAction="#raportClienti"/>
+        <Button text="Raport camere" styleClass="btn-primary" onAction="#raportCamere"/>
+        <Button text="Raport venituri" styleClass="btn-primary" onAction="#raportVenituri"/>
     </HBox>
 
-    <TextArea fx:id="raportArea" VBox.vgrow="ALWAYS" maxWidth="Infinity"
-              promptText="Selectați un raport pentru a-l genera..."
+    <TextArea fx:id="raportArea"
+              VBox.vgrow="ALWAYS"
+              maxWidth="Infinity"
+              promptText="Selectati un raport pentru generare..."
               editable="false"
-              style="-fx-font-family:'Courier New';-fx-font-size:13px;"/>
+              styleClass="report-area"/>
 </VBox>

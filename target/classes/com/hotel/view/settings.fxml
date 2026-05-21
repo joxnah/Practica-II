@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.hotel.controller.SettingsController"
+      spacing="18"
+      maxWidth="Infinity"
+      maxHeight="Infinity"
+      styleClass="page-root">
+
+    <fx:define>
+        <ToggleGroup fx:id="modeToggleGroup"/>
+    </fx:define>
+
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-header">
+        <VBox spacing="4">
+            <Label text="Setari" styleClass="section-title"/>
+            <Label text="Personalizeaza aspectul aplicatiei" styleClass="muted-text"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <HBox spacing="16" maxWidth="Infinity">
+        <VBox spacing="14" styleClass="card settings-card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Tema principala" styleClass="card-title"/>
+            <Label text="Culoarea aleasa se aplica pe butoane, sidebar, titluri si accente." styleClass="muted-text" wrapText="true"/>
+
+            <VBox spacing="8">
+                <Label text="Culoare" styleClass="form-label"/>
+                <ComboBox fx:id="themeComboBox" maxWidth="Infinity"/>
+            </VBox>
+
+            <HBox spacing="10">
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="theme-chip">
+                    <Region styleClass="theme-dot theme-dot-blue"/>
+                    <Label text="Albastru"/>
+                </HBox>
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="theme-chip">
+                    <Region styleClass="theme-dot theme-dot-green"/>
+                    <Label text="Verde"/>
+                </HBox>
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="theme-chip">
+                    <Region styleClass="theme-dot theme-dot-purple"/>
+                    <Label text="Mov"/>
+                </HBox>
+            </HBox>
+        </VBox>
+
+        <VBox spacing="14" styleClass="card settings-card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Mod afisare" styleClass="card-title"/>
+            <Label text="Alege contrastul potrivit pentru lucrul de zi cu zi." styleClass="muted-text" wrapText="true"/>
+
+            <VBox spacing="10">
+                <RadioButton fx:id="lightModeRadio"
+                             text="Light Mode"
+                             toggleGroup="$modeToggleGroup"
+                             styleClass="settings-radio"/>
+                <RadioButton fx:id="darkModeRadio"
+                             text="Dark Mode"
+                             toggleGroup="$modeToggleGroup"
+                             styleClass="settings-radio"/>
+            </VBox>
+        </VBox>
+    </HBox>
+
+    <VBox spacing="12" styleClass="card settings-db-card" maxWidth="Infinity">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <VBox spacing="4">
+                <Label text="Conexiune baza de date" styleClass="card-title"/>
+                <Label text="Verifica rapid daca aplicatia poate comunica cu PostgreSQL." styleClass="muted-text" wrapText="true"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="testConnectionButton"
+                    text="Testeaza conexiunea"
+                    styleClass="btn-secondary"
+                    onAction="#testDatabaseConnection"/>
+        </HBox>
+        <Label fx:id="databaseStatusLabel" text="" styleClass="muted-text" wrapText="true"/>
+    </VBox>
+
+    <VBox spacing="12" styleClass="card settings-preview" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+        <Label text="Previzualizare" styleClass="card-title"/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Button text="Buton principal" styleClass="btn-primary"/>
+            <Button text="Buton secundar" styleClass="btn-secondary"/>
+            <Label text="Titlu dashboard" styleClass="preview-title"/>
+        </HBox>
+        <TableView prefHeight="150" maxWidth="Infinity">
+            <columns>
+                <TableColumn text="Zona" prefWidth="180"/>
+                <TableColumn text="Stil aplicat" prefWidth="240"/>
+                <TableColumn text="Status" prefWidth="160"/>
+            </columns>
+            <placeholder>
+                <Label text="Tema se aplica instant in interfata curenta." styleClass="muted-text"/>
+            </placeholder>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Label fx:id="confirmationLabel" text="" styleClass="success-message"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Reseteaza setarile" styleClass="btn-secondary" onAction="#resetSettings"/>
+        <Button text="Salveaza setarile" styleClass="btn-primary" onAction="#saveSettings"/>
+    </HBox>
+</VBox>
